@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    text { fill: #161616; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e9eaec; }
+    }
+  </style>
+  <text x="10" y="50" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="60" font-weight="600" letter-spacing="-2">b.</text>
+</svg>

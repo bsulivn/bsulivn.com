@@ -1,0 +1,242 @@
+---
+import "../styles/global.css";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import SearchModal from "../components/SearchModal.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeNav?: "notes" | "essays" | "now" | "about";
+  ogType?: "website" | "article";
+}
+
+const {
+  title,
+  description = "A working notebook by Bob Sullivan — notes, essays, and things being figured out in public.",
+  activeNav,
+  ogType = "website",
+} = Astro.props;
+
+const pageTitle = title ? `${title} · bsulivn.com` : "bsulivn.com";
+
+const navItems = [
+  { key: "notes", label: "notes", href: "/notes" },
+  { key: "essays", label: "essays", href: "/essays" },
+  { key: "now", label: "now", href: "/now" },
+  { key: "about", label: "about", href: "/about" },
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={Astro.url} />
+
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={Astro.url} />
+    <meta property="og:site_name" content="bsulivn.com" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="bsulivn.com"
+      href="/rss.xml"
+    />
+
+    <script is:inline>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var params = new URLSearchParams(window.location.search);
+          var param = params.get("theme");
+          var override = param === "dark" || param === "light" ? param : null;
+          var media = window.matchMedia("(prefers-color-scheme: dark)");
+          var pref = "auto";
+
+          if (override) {
+            pref = override;
+            root.dataset.themeOverride = override;
+          } else {
+            var stored = localStorage.getItem("theme");
+            if (stored === "auto" || stored === "light" || stored === "dark") {
+              pref = stored;
+            }
+            delete root.dataset.themeOverride;
+          }
+
+          var resolve = function (p) {
+            return p === "auto" ? (media.matches ? "dark" : "light") : p;
+          };
+
+          root.dataset.themePreference = pref;
+          root.dataset.theme = resolve(pref);
+
+          media.addEventListener("change", function () {
+            if (root.dataset.themeOverride) return;
+            if (root.dataset.themePreference !== "auto") return;
+            root.dataset.theme = media.matches ? "dark" : "light";
+          });
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <header class="site-header">
+        <a class="site-name" href="/">bsulivn<span>.com</span></a>
+        <div class="nav-group">
+          <nav aria-label="Primary">
+            {
+              navItems.map((item) => (
+                <a
+                  href={item.href}
+                  aria-current={activeNav === item.key ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              ))
+            }
+          </nav>
+          <button
+            type="button"
+            class="search-trigger pressable"
+            data-search-trigger
+            aria-label="Search notes"
+            aria-keyshortcuts="Meta+K Control+K">⌘K</button
+          >
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      <footer class="site-footer">
+        <span>© 2026 Bob Sullivan</span>
+        <span>
+          <a href="/rss.xml">rss.xml</a>{" · "}<a href="https://github.com/bsulivn" target="_blank" rel="noopener noreferrer">github</a>{" · "}<a href="/about">colophon</a>
+        </span>
+      </footer>
+    </div>
+
+    <SearchModal />
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin-bottom: 52px;
+  }
+
+  .site-name {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .site-name span {
+    color: var(--ink-4);
+    font-weight: 400;
+  }
+
+  .nav-group {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 14px 18px;
+  }
+
+  nav {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  nav a {
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    color: var(--ink-3);
+  }
+
+  nav a[aria-current="page"] {
+    color: var(--ink);
+  }
+
+  .search-trigger {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1;
+    color: var(--ink-3);
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    padding: 2px 6px;
+    box-shadow: inset 0 0 0 1px var(--rule);
+    cursor: pointer;
+  }
+
+  .site-footer {
+    margin-top: 64px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-4);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    nav a:hover,
+    .site-name:hover {
+      color: var(--ink);
+    }
+
+    .search-trigger:hover {
+      color: var(--ink-2);
+      box-shadow: inset 0 0 0 1px var(--ink-4);
+    }
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  nav a,
+  .search-trigger,
+  .site-footer a {
+    transition: color 160ms var(--ease-out);
+  }
+
+  nav a:focus-visible,
+  .search-trigger:focus-visible,
+  .site-name:focus-visible,
+  .site-footer a:focus-visible {
+    outline: 1px solid var(--link);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+</style>

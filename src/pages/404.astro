@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Not Found"
+  description="That page is not in the notebook."
+>
+  <article class="prose">
+    <p style="font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-4); margin-bottom: 8px;">
+      404
+    </p>
+
+    <h1 class="page-title">Nothing planted here yet.</h1>
+
+    <p>
+      That page isn’t in the notebook. You can head back to the{" "}<a class="inline-link" href="/">home page</a>{" "}or browse the{" "}<a class="inline-link" href="/notes">notes</a>{" "}— or press{" "}<code>⌘K</code>{" "}to search.
+    </p>
+
+    <p style="margin-top: 24px;">
+      <button
+        type="button"
+        class="pressable"
+        data-search-trigger
+        style="font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); background: var(--surface-subtle); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 14px; cursor: pointer;"
+      >
+        Search ⌘K
+      </button>
+    </p>
+  </article>
+</BaseLayout>

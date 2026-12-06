@@ -1,0 +1,105 @@
+---
+import { stageGlyph, formatDayOfMonth, formatShortMonthDay } from "../lib/garden";
+import type { NoteEntry } from "../lib/garden";
+
+interface Props {
+  entry: NoteEntry;
+  dateFormat?: "day" | "short";
+}
+
+const { entry, dateFormat = "day" } = Astro.props;
+
+const planted = entry.data.planted;
+const tended = entry.data.tended ?? planted;
+
+const dateLabel =
+  dateFormat === "short"
+    ? formatShortMonthDay(tended)
+    : formatDayOfMonth(tended);
+---
+
+<li
+  class="entry"
+  data-stage={entry.data.stage}
+  data-kind={entry.data.kind}
+  data-tags={entry.data.tags.join(",")}
+>
+  <span class="entry-date">
+    <span class="g" title={entry.data.stage} aria-label={entry.data.stage}
+      >{stageGlyph(entry.data.stage)}</span
+    >{dateLabel}
+  </span>
+  <div>
+    <a class="entry-title" href={`/notes/${entry.id}`}>{entry.data.title}</a>
+    <p class="entry-sub">{entry.data.description}</p>
+  </div>
+</li>
+
+<style>
+  .entry {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 0 12px;
+    align-items: baseline;
+    padding: 9px 0 11px;
+  }
+
+  .entry-date {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-4);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .entry-date .g {
+    display: inline-block;
+    margin-right: 6px;
+    color: var(--ink-3);
+  }
+
+  .entry-title {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.38;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color 150ms var(--ease-out), text-decoration-color 150ms var(--ease-out);
+  }
+
+  .entry-sub {
+    margin: 3px 0 0;
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink-3);
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .entry-title:hover {
+      color: var(--link);
+      text-decoration-color: var(--link-line);
+    }
+  }
+
+  .entry-title:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  @media (max-width: 520px) {
+    .entry {
+      grid-template-columns: 1fr;
+      gap: 2px;
+      padding: 10px 0;
+    }
+  }
+</style>

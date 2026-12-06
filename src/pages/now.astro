@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Now"
+  description="What Bob Sullivan is focused on right now."
+  activeNav="now"
+>
+  <article class="prose now">
+    <p style="font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-4); margin-bottom: 8px;">
+      updated 2026-12-06
+    </p>
+
+    <h1 class="page-title">Now</h1>
+
+    <p>
+      A <code>/now</code> page is a small, honest snapshot of what I’m actually paying attention to at this moment — unlike an about page, it rots on purpose and gets rewritten as focus shifts. Inspired by{" "}<a class="inline-link" href="https://nownownow.com/about">nownownow.com</a>.
+    </p>
+
+    <h2>Local-first ML</h2>
+    <p>
+      Running small{" "}<a class="inline-link" href="/notes/local-first-lora-evals">LoRA experiments on Apple Silicon</a>{" "}with tight, local-first eval loops — keeping iteration cost near zero so the feedback cycle stays in my hands rather than in a queue.
+    </p>
+
+    <h2>Orchestrating agents</h2>
+    <p>
+      Learning to{" "}<a class="inline-link" href="/notes/agent-delegation-comprehension">delegate to coding agents without losing engineering comprehension</a>{" "}— partitioning work so the swarm moves fast while I still understand the shape of what shipped.
+    </p>
+
+    <h2>Tending this notebook</h2>
+    <p>
+      Keeping the garden{" "}<a class="inline-link" href="/notes/digital-garden-primitives">small enough to outlive any framework</a>{" "}— plain files, build-time links, and a handful of primitives that don’t depend on whatever tool is fashionable this quarter.
+    </p>
+  </article>
+</BaseLayout>

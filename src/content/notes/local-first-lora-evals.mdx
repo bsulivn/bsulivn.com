@@ -1,0 +1,36 @@
+---
+title: "Local-first evals for small quantized adapters"
+description: "Ceiling checks at $0 on Apple Silicon before touching a cloud GPU."
+kind: "note"
+stage: "seedling"
+planted: 2026-11-28
+tended: 2026-11-28
+tags: ["ml", "apple-silicon", "evals"]
+draft: false
+---
+
+Before I rent a GPU, I want to know whether the idea clears a ceiling on hardware I already own. For small quantized adapters, that ceiling check is fast, deterministic, and free on Apple Silicon. It will not prove the model is good, but it will reliably prove when it is not worth spending money finding out.
+
+Quantized 4-bit adapters run fast enough on a laptop that a full evaluation pass takes seconds rather than a queue slot. That changes which experiments are worth running at all.
+
+## The ceiling check
+
+Run the same fixed prompt set against the quantized local model every time. Keep the set small — twenty to fifty examples — and keep it frozen so results are comparable across runs. The point is not a leaderboard score. It is a go/no-go signal: if the local ceiling misses the target by a wide margin, a larger cloud run will mostly buy a more precise version of the same answer.
+
+- Fixed seed, fixed prompt set, fixed decode length.
+- Record tokens/second and peak memory alongside accuracy.
+- Compare against the unquantized baseline only once, to size the quantization loss.
+
+The absolute score matters less than the delta: the same prompts on the same machine, run after run, make regressions obvious without a statistics lecture.
+
+A short script is enough to make the check repeatable:
+
+```bash title="scripts/eval-ceiling.sh"
+#!/usr/bin/env bash
+set -euo pipefail
+MODEL="${1:?usage: eval-ceiling.sh <model>}"
+llama-cli -m "$MODEL" -p @prompts/fixed.txt \
+  --seed 42 -n 128 -t 8 --no-warmup
+```
+
+This fits the working style in [[agent-delegation-comprehension]]: cheap, local checks keep the review loop tight and the decisions concrete. And it is an exercise in [[restraint-in-design-engineering|restraint]] — measure the one thing that changes the decision, then stop.

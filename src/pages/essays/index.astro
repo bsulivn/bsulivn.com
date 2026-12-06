@@ -1,0 +1,51 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EntryRow from "../../components/EntryRow.astro";
+import { getNotesByKind, groupNotesByMonth } from "../../lib/garden";
+
+const essays = await getNotesByKind("essay");
+const groups = groupNotesByMonth(essays);
+---
+
+<BaseLayout
+  title="Essays"
+  description="Longer-form essays on software, agents, and craft."
+  activeNav="essays"
+>
+  <section class="intro">
+    <h1 class="page-title" style="margin-bottom: 12px;">Essays</h1>
+
+    <div class="prose" style="margin-bottom: 36px;">
+      <p>
+        Longer-form pieces that have settled enough to read start to finish.
+        Still revised in place when my thinking changes.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="essays-count">
+    <div class="index-head">
+      <h2 id="essays-count">
+        {essays.length} {essays.length === 1 ? "essay" : "essays"}
+      </h2>
+      <span class="legend">
+        <span>◔ seedling</span>
+        <span>◑ budding</span>
+        <span>● evergreen</span>
+      </span>
+    </div>
+
+    {
+      groups.map((group) => (
+        <>
+          <div class="month">{group.label}</div>
+          <ul class="entries">
+            {group.notes.map((entry) => (
+              <EntryRow entry={entry} dateFormat="day" />
+            ))}
+          </ul>
+        </>
+      ))
+    }
+  </section>
+</BaseLayout>

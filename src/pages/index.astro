@@ -1,0 +1,56 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import EntryRow from "../components/EntryRow.astro";
+import { getPublishedNotes, groupNotesByMonth } from "../lib/garden";
+
+const groups = groupNotesByMonth(await getPublishedNotes());
+---
+
+<BaseLayout description="Working notes on software, agents, and craft by Bob Sullivan.">
+  <section class="intro">
+    <h1 style="margin-bottom: 16px;">Working notes on software, agents, and&nbsp;craft.</h1>
+
+    <div class="prose">
+      <p>
+        I’m Bob Sullivan. This is a notebook more than a blog—part{" "}<a href="/notes">digital garden</a>, part long-form{" "}<a href="/essays">essay</a>. Notes start rough and are revised in place, so the date that matters is the last time I tended them.
+      </p>
+    </div>
+
+    <dl class="now">
+      <dt>now</dt>
+      <dd>
+        Local LoRA experiments on Apple Silicon; delegating engineering through
+        coding agents. <a href="/now">/now</a>
+      </dd>
+      <dt>building</dt>
+      <dd>
+        This site—Astro, MDX, Cloudflare—kept small enough to outlive any
+        framework. <a href="/about">/about</a>
+      </dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="recent-heading">
+    <div class="index-head">
+      <h2 id="recent-heading">Recently tended</h2>
+      <span class="legend">
+        <span>◔ seedling</span>
+        <span>◑ budding</span>
+        <span>● evergreen</span>
+      </span>
+    </div>
+
+    {
+      groups.map((group) => (
+        <>
+          <div class="month">{group.label}</div>
+          <ul class="entries">
+            {group.notes.map((entry) => (
+              <EntryRow entry={entry} dateFormat="day" />
+            ))}
+          </ul>
+        </>
+      ))
+    }
+  </section>
+</BaseLayout>

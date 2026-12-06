@@ -1,0 +1,69 @@
+---
+import type { NoteEntry } from "../lib/garden";
+
+interface Props {
+  backlinks: NoteEntry[];
+}
+
+const { backlinks } = Astro.props;
+---
+
+{
+  backlinks.length > 0 && (
+    <aside class="refs" aria-label="Referenced by">
+      <span class="refs-label">referenced by</span>
+      <span class="refs-list">
+        {backlinks.map((note, i) => (
+          <>
+            <a href={`/notes/${note.id}`}>{note.data.title}</a>
+            {i < backlinks.length - 1 && <span class="sep">, </span>}
+          </>
+        ))}
+      </span>
+    </aside>
+  )
+}
+
+<style>
+  .refs {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--ink-3);
+  }
+
+  .refs-label {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-4);
+    margin-right: 10px;
+  }
+
+  .refs-list a {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-color: var(--link-line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 150ms var(--ease-out);
+  }
+
+  .sep {
+    color: var(--ink-4);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .refs-list a:hover {
+      text-decoration-color: var(--link);
+    }
+  }
+
+  .refs-list a:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+</style>

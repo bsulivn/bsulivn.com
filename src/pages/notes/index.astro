@@ -1,0 +1,305 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EntryRow from "../../components/EntryRow.astro";
+import {
+  getPublishedNotes,
+  groupNotesByMonth,
+  getAllTags,
+  STAGE_ORDER,
+  STAGE_GLYPHS,
+} from "../../lib/garden";
+
+const notes = await getPublishedNotes();
+const groups = groupNotesByMonth(notes);
+const tags = getAllTags(notes);
+---
+
+<BaseLayout
+  title="Notes"
+  description="Working notes and essays in Bob Sullivan’s digital garden."
+  activeNav="notes"
+>
+  <h1 class="page-title" style="margin-bottom: 12px;">Notes</h1>
+  <div class="prose" style="margin-bottom: 28px;">
+    <p>
+      Everything in the garden, sorted by the last time I tended it. Filter by
+      growth stage or topic below.
+    </p>
+  </div>
+
+  <div class="filters">
+    <div class="filter-row" role="group" aria-label="Filter by stage">
+      <span class="filter-label" aria-hidden="true">stage</span>
+      <button
+        type="button"
+        class="filter-pill pressable"
+        data-filter-stage="all"
+        aria-pressed="true">all</button
+      >
+      {
+        STAGE_ORDER.map((stage) => (
+          <button
+            type="button"
+            class="filter-pill pressable"
+            data-filter-stage={stage}
+            aria-pressed="false">{STAGE_GLYPHS[stage]} {stage}</button
+          >
+        ))
+      }
+    </div>
+
+    <div class="filter-row" role="group" aria-label="Filter by topic">
+      <span class="filter-label" aria-hidden="true">topic</span>
+      <button
+        type="button"
+        class="filter-pill pressable"
+        data-filter-tag="all"
+        aria-pressed="true">#all</button
+      >
+      {
+        tags.map(({ tag, count }) => (
+          <button
+            type="button"
+            class="filter-pill pressable"
+            data-filter-tag={tag}
+            aria-pressed="false"
+          >
+            #{tag}<span class="count">{count}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="index-head">
+    <span id="notes-count">{notes.length} entries</span>
+    <button type="button" class="clear-btn pressable" id="notes-clear" hidden>
+      clear filters
+    </button>
+  </div>
+
+  {
+    groups.map((group) => (
+      <div class="month-group" data-month-group>
+        <div class="month">{group.label}</div>
+        <ul class="entries">
+          {group.notes.map((entry) => <EntryRow entry={entry} dateFormat="day" />)}
+        </ul>
+      </div>
+    ))
+  }
+
+  <p id="notes-empty" class="empty" hidden>No entries match those filters.</p>
+</BaseLayout>
+
+<style is:global>
+  [hidden] {
+    display: none !important;
+  }
+</style>
+
+<style>
+  .filters {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .filter-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--ink-4);
+    margin-right: 2px;
+  }
+
+  .filter-pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1;
+    color: var(--ink-3);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--rule);
+    padding: 6px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      transform 150ms var(--ease-out),
+      color 150ms var(--ease-out),
+      background-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+
+  .filter-pill[aria-pressed="true"] {
+    color: var(--ink);
+    background: var(--surface-subtle);
+    box-shadow: inset 0 0 0 1px var(--ink-4);
+  }
+
+  .filter-pill:active {
+    transform: scale(0.97);
+  }
+
+  .filter-pill .count {
+    margin-left: 6px;
+    color: var(--ink-4);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .filter-pill[aria-pressed="true"] .count {
+    color: var(--ink-3);
+  }
+
+  .clear-btn {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--link);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .empty {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-4);
+    padding: 24px 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .filter-pill:hover {
+      color: var(--ink-2);
+      box-shadow: inset 0 0 0 1px var(--ink-4);
+    }
+  }
+</style>
+
+<script>
+  type FilterKey = "filterStage" | "filterTag";
+
+  const stageButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>("[data-filter-stage]"),
+  );
+  const tagButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>("[data-filter-tag]"),
+  );
+  const monthGroups = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-month-group]"),
+  );
+  const entries = Array.from(document.querySelectorAll<HTMLElement>(".entry"));
+  const countEl = document.getElementById("notes-count");
+  const emptyEl = document.getElementById("notes-empty");
+  const clearBtn = document.getElementById("notes-clear");
+
+  function valueOf(button: HTMLButtonElement, key: FilterKey): string {
+    return button.dataset[key] ?? "all";
+  }
+
+  function syncPressed(
+    buttons: HTMLButtonElement[],
+    key: FilterKey,
+    active: string,
+  ): void {
+    for (const button of buttons) {
+      button.setAttribute(
+        "aria-pressed",
+        String(valueOf(button, key) === active),
+      );
+    }
+  }
+
+  let stage = "all";
+  let tag = "all";
+
+  const validStages = new Set(
+    stageButtons
+      .map((button) => valueOf(button, "filterStage"))
+      .filter((value) => value !== "all"),
+  );
+  const validTags = new Set(
+    tagButtons
+      .map((button) => valueOf(button, "filterTag"))
+      .filter((value) => value !== "all"),
+  );
+
+  const query = new URLSearchParams(window.location.search);
+  const requestedStage = query.get("stage");
+  const requestedTag = query.get("tag");
+  if (requestedStage && validStages.has(requestedStage)) stage = requestedStage;
+  if (requestedTag && validTags.has(requestedTag)) tag = requestedTag;
+
+  function applyFilters(): void {
+    let visible = 0;
+
+    for (const entry of entries) {
+      const entryStage = entry.dataset.stage ?? "";
+      const entryTags = (entry.dataset.tags ?? "").split(",");
+      const matches =
+        (stage === "all" || entryStage === stage) &&
+        (tag === "all" || entryTags.includes(tag));
+      entry.hidden = !matches;
+      if (matches) visible += 1;
+    }
+
+    for (const group of monthGroups) {
+      const hasVisible = Array.from(
+        group.querySelectorAll<HTMLElement>(".entry"),
+      ).some((entry) => !entry.hidden);
+      group.hidden = !hasVisible;
+    }
+
+    if (countEl) {
+      countEl.textContent = `${visible} ${visible === 1 ? "entry" : "entries"}`;
+    }
+    if (emptyEl) emptyEl.hidden = visible !== 0;
+    if (clearBtn) clearBtn.hidden = stage === "all" && tag === "all";
+
+    syncPressed(stageButtons, "filterStage", stage);
+    syncPressed(tagButtons, "filterTag", tag);
+  }
+
+  function syncUrl(): void {
+    const url = new URL(window.location.href);
+    if (stage === "all") url.searchParams.delete("stage");
+    else url.searchParams.set("stage", stage);
+    if (tag === "all") url.searchParams.delete("tag");
+    else url.searchParams.set("tag", tag);
+    window.history.replaceState(null, "", url);
+  }
+
+  for (const button of stageButtons) {
+    button.addEventListener("click", () => {
+      stage = valueOf(button, "filterStage");
+      applyFilters();
+      syncUrl();
+    });
+  }
+
+  for (const button of tagButtons) {
+    button.addEventListener("click", () => {
+      tag = valueOf(button, "filterTag");
+      applyFilters();
+      syncUrl();
+    });
+  }
+
+  clearBtn?.addEventListener("click", () => {
+    stage = "all";
+    tag = "all";
+    applyFilters();
+    syncUrl();
+  });
+
+  applyFilters();
+</script>

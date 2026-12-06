@@ -1,0 +1,114 @@
+---
+---
+
+<button
+  id="theme-toggle"
+  class="theme-toggle pressable"
+  type="button"
+  aria-label="Switch colour theme"
+>
+  <span class="glyph" aria-hidden="true">◐</span>
+  <span class="label">auto</span>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.2;
+    color: var(--ink-3);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .glyph {
+    display: inline-block;
+    transition: transform 240ms var(--ease-out);
+  }
+
+  :global(html[data-theme="dark"]) .glyph {
+    transform: rotate(180deg);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .theme-toggle:hover {
+      color: var(--ink-2);
+    }
+  }
+
+  .theme-toggle {
+    transition: color 160ms var(--ease-out);
+  }
+
+  .theme-toggle:focus-visible {
+    outline: 1px solid var(--link);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+</style>
+
+<script>
+  const ORDER = ["auto", "light", "dark"] as const;
+  type Pref = (typeof ORDER)[number];
+
+  const isPref = (v: string | undefined): v is Pref =>
+    !!v && (ORDER as readonly string[]).includes(v);
+
+  function resolve(pref: Pref): "light" | "dark" {
+    if (pref !== "auto") return pref;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+
+  function setTheme(pref: Pref) {
+    const root = document.documentElement;
+    localStorage.setItem("theme", pref);
+    delete root.dataset.themeOverride;
+    root.dataset.themePreference = pref;
+    root.dataset.theme = resolve(pref);
+
+    const btn = document.getElementById(
+      "theme-toggle",
+    ) as HTMLButtonElement | null;
+    const label = btn?.querySelector(".label");
+    if (label) label.textContent = pref;
+    btn?.setAttribute("aria-label", `Switch colour theme (current: ${pref})`);
+  }
+
+  function currentPref(): Pref {
+    const root = document.documentElement;
+    if (root.dataset.themeOverride === "light") return "light";
+    if (root.dataset.themeOverride === "dark") return "dark";
+    const stored = localStorage.getItem("theme") ?? undefined;
+    if (isPref(root.dataset.themePreference)) return root.dataset.themePreference;
+    if (isPref(stored)) return stored;
+    return "auto";
+  }
+
+  function sync() {
+    const btn = document.getElementById(
+      "theme-toggle",
+    ) as HTMLButtonElement | null;
+    if (!btn) return;
+    const pref = currentPref();
+    const label = btn.querySelector(".label");
+    if (label && label.textContent !== pref) label.textContent = pref;
+    btn.setAttribute("aria-label", `Switch colour theme (current: ${pref})`);
+  }
+
+  document.getElementById("theme-toggle")?.addEventListener("click", () => {
+    const now = currentPref();
+    const next = ORDER[(ORDER.indexOf(now) + 1) % ORDER.length] as Pref;
+    setTheme(next);
+  });
+
+  sync();
+  window.addEventListener("pageshow", sync);
+  document.addEventListener("astro:after-swap", sync);
+</script>

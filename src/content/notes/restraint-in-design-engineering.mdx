@@ -1,0 +1,47 @@
+---
+title: "Restraint as a design-engineering superpower"
+description: "Easing curves, layered shadows, and knowing what not to animate."
+kind: "note"
+stage: "evergreen"
+planted: 2026-08-05
+tended: 2026-11-19
+tags: ["design-engineering", "css", "craft"]
+draft: false
+---
+
+The mark of good motion is how little of it you notice. A well-tuned interface does not announce itself with bounces and gradients; it gets out of the way and makes the interaction feel inevitable. Restraint is not the absence of craft. It is craft spent only where it changes how something feels.
+
+## Animate for meaning, not decoration
+
+A transition should explain a state change: where a thing came from, where it went, what is now active. If it does not answer one of those, it is decoration and usually noise. Keep durations under 300ms so motion reads as response rather than performance, and use a single ease-out curve that decelerates into place.
+
+Animate only compositor properties — `transform` and `opacity`. Anything that triggers layout or paint will drop frames exactly when the interface is busiest. And never scale to zero: a button that collapses to a point reads as a glitch. End at `0.96`–`0.98`, a press you can feel rather than a disappearance.
+
+```css title="src/styles/motion.css"
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --press-scale: 0.97;
+}
+
+.button {
+  transition: transform 180ms var(--ease-out),
+              opacity 180ms var(--ease-out);
+  will-change: transform;
+}
+
+.button:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button { transition: none; }
+}
+```
+
+One exception I hold firmly: keyboard shortcuts are high-frequency actions. Animating every `⌘K` open makes a fast tool feel sluggish, so overlays that appear on a keypress skip the entrance animation entirely. Speed of access beats choreography.
+
+## Layers over borders
+
+For overlays and elevated surfaces, prefer several soft hairline shadows stacked over one harsh solid border. A command palette with a thin, layered shadow sits on the page; a 1px dark ring sits on top of it. The layered version respects the light and dark themes without a separate border token for each.
+
+This is the same preference for durable, minimal primitives I argue for in [[digital-garden-primitives]]: do the work once with a small set of good defaults, then let the content carry the rest. The goal is an interface that feels considered and then disappears.
