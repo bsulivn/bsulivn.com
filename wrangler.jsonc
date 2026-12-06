@@ -5,5 +5,9 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
-  }
+  },
+  "routes": [
+    { "pattern": "bsulivn.com", "custom_domain": true },
+    { "pattern": "www.bsulivn.com", "custom_domain": true }
+  ]
 }
