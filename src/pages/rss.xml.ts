@@ -1,20 +1,20 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
-import { getPublishedNotes } from "../lib/garden";
+import { getPublishedPosts } from "../lib/garden";
 
 export async function GET(context: APIContext) {
-  const notes = await getPublishedNotes();
+  const posts = await getPublishedPosts();
 
   return rss({
     title: "bsulivn.com",
-    description: "Working notes on software, agents, and craft by Bob Sullivan.",
+    description: "My digital garden.",
     site: context.site ?? "https://bsulivn.com",
-    items: notes.map((note) => ({
-      title: note.data.title,
-      pubDate: note.data.tended,
-      description: note.data.description,
-      link: `/notes/${note.id}/`,
-      categories: note.data.tags,
+    items: posts.map((post) => ({
+      title: post.data.title,
+      pubDate: post.data.tended,
+      description: post.data.description,
+      link: `/posts/${post.id}/`,
+      categories: post.data.tags,
     })),
   });
 }

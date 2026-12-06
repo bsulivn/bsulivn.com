@@ -6,13 +6,13 @@ import SearchModal from "../components/SearchModal.astro";
 interface Props {
   title?: string;
   description?: string;
-  activeNav?: "notes" | "essays" | "now" | "about";
+  activeNav?: "posts" | "about";
   ogType?: "website" | "article";
 }
 
 const {
   title,
-  description = "A working notebook by Bob Sullivan — notes, essays, and things being figured out in public.",
+  description = "My digital garden.",
   activeNav,
   ogType = "website",
 } = Astro.props;
@@ -20,9 +20,7 @@ const {
 const pageTitle = title ? `${title} · bsulivn.com` : "bsulivn.com";
 
 const navItems = [
-  { key: "notes", label: "notes", href: "/notes" },
-  { key: "essays", label: "essays", href: "/essays" },
-  { key: "now", label: "now", href: "/now" },
+  { key: "posts", label: "posts", href: "/posts" },
   { key: "about", label: "about", href: "/about" },
 ] as const;
 ---
@@ -112,7 +110,7 @@ const navItems = [
             type="button"
             class="search-trigger pressable"
             data-search-trigger
-            aria-label="Search notes"
+            aria-label="Search posts"
             aria-keyshortcuts="Meta+K Control+K">⌘K</button
           >
           <ThemeToggle />
@@ -126,7 +124,7 @@ const navItems = [
       <footer class="site-footer">
         <span>© 2026 Bob Sullivan</span>
         <span>
-          <a href="/rss.xml">rss.xml</a>{" · "}<a href="https://github.com/bsulivn" target="_blank" rel="noopener noreferrer">github</a>{" · "}<a href="/about">colophon</a>
+          <a href="/rss.xml">rss.xml</a>{" · "}<a href="https://github.com/bsulivn" target="_blank" rel="noopener noreferrer">github</a>
         </span>
       </footer>
     </div>

@@ -3,9 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 
 export default function remarkWikiLinks(options = {}) {
-  function loadNotesIndex(notesDir) {
+  function loadPostsIndex(postsDir) {
     const dir =
-      notesDir || path.resolve(process.cwd(), "src/content/notes");
+      postsDir || path.resolve(process.cwd(), "src/content/posts");
     const index = new Map();
     if (!fs.existsSync(dir)) return index;
     for (const file of fs.readdirSync(dir)) {
@@ -18,7 +18,7 @@ export default function remarkWikiLinks(options = {}) {
     return index;
   }
 
-  const notesIndex = loadNotesIndex(options.notesDir);
+  const postsIndex = loadPostsIndex(options.postsDir);
 
   return (tree) => {
     visit(tree, "text", (node, index, parent) => {
@@ -46,15 +46,15 @@ export default function remarkWikiLinks(options = {}) {
           .toLowerCase()
           .replace(/\s+/g, "-");
 
-        if (notesIndex.has(slug)) {
+        if (postsIndex.has(slug)) {
           newNodes.push({
             type: "link",
-            url: "/notes/" + slug,
+            url: "/posts/" + slug,
             data: { hProperties: { className: ["wiki-link"] } },
             children: [
               {
                 type: "text",
-                value: customLabel?.trim() || notesIndex.get(slug) || slug,
+                value: customLabel?.trim() || postsIndex.get(slug) || slug,
               },
             ],
           });
@@ -65,7 +65,7 @@ export default function remarkWikiLinks(options = {}) {
               hName: "span",
               hProperties: {
                 className: ["wiki-link", "wiki-link--unresolved"],
-                title: "Unplanted note: " + slug,
+                title: "Unplanted post: " + slug,
               },
             },
             children: [

@@ -1,8 +1,8 @@
 ---
-import type { NoteEntry } from "../lib/garden";
+import type { PostEntry } from "../lib/garden";
 
 interface Props {
-  backlinks: NoteEntry[];
+  backlinks: PostEntry[];
 }
 
 const { backlinks } = Astro.props;
@@ -13,9 +13,9 @@ const { backlinks } = Astro.props;
     <aside class="refs" aria-label="Referenced by">
       <span class="refs-label">referenced by</span>
       <span class="refs-list">
-        {backlinks.map((note, i) => (
+        {backlinks.map((post, i) => (
           <>
-            <a href={`/notes/${note.id}`}>{note.data.title}</a>
+            <a href={`/posts/${post.id}`}>{post.data.title}</a>
             {i < backlinks.length - 1 && <span class="sep">, </span>}
           </>
         ))}

@@ -1,22 +1,21 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 
-export type NoteEntry = CollectionEntry<"notes">;
-export type NoteStage = NoteEntry["data"]["stage"];
-export type NoteKind = NoteEntry["data"]["kind"];
+export type PostEntry = CollectionEntry<"posts">;
+export type PostStage = PostEntry["data"]["stage"];
 
-export const STAGE_GLYPHS: Record<NoteStage, string> = {
+export const STAGE_GLYPHS: Record<PostStage, string> = {
   seedling: "◔",
   budding: "◑",
   evergreen: "●",
 };
 
-export const STAGE_ORDER: readonly NoteStage[] = [
+export const STAGE_ORDER: readonly PostStage[] = [
   "seedling",
   "budding",
   "evergreen",
 ] as const;
 
-export function stageGlyph(stage: NoteStage): string {
+export function stageGlyph(stage: PostStage): string {
   return STAGE_GLYPHS[stage] ?? STAGE_GLYPHS.seedling;
 }
 
@@ -63,39 +62,34 @@ export function estimateReadingMinutes(body?: string): number {
   return Math.max(1, Math.ceil(words / 200));
 }
 
-export async function getPublishedNotes(): Promise<NoteEntry[]> {
-  const notes = await getCollection("notes", ({ data }) => !data.draft);
-  return notes.sort(
+export async function getPublishedPosts(): Promise<PostEntry[]> {
+  const posts = await getCollection("posts", ({ data }) => !data.draft);
+  return posts.sort(
     (a, b) =>
       b.data.tended.getTime() - a.data.tended.getTime() ||
       b.data.planted.getTime() - a.data.planted.getTime(),
   );
 }
 
-export async function getNotesByKind(kind: NoteKind): Promise<NoteEntry[]> {
-  const notes = await getPublishedNotes();
-  return notes.filter((note) => note.data.kind === kind);
-}
-
-export function groupNotesByMonth(
-  notes: NoteEntry[],
-): Array<{ key: string; label: string; notes: NoteEntry[] }> {
-  const groups: Array<{ key: string; label: string; notes: NoteEntry[] }> = [];
+export function groupPostsByMonth(
+  posts: PostEntry[],
+): Array<{ key: string; label: string; posts: PostEntry[] }> {
+  const groups: Array<{ key: string; label: string; posts: PostEntry[] }> = [];
   const byKey = new Map<
     string,
-    { key: string; label: string; notes: NoteEntry[] }
+    { key: string; label: string; posts: PostEntry[] }
   >();
 
-  for (const note of notes) {
-    const date = note.data.tended;
+  for (const post of posts) {
+    const date = post.data.tended;
     const key = `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}`;
     let group = byKey.get(key);
     if (!group) {
-      group = { key, label: formatMonthYear(date), notes: [] };
+      group = { key, label: formatMonthYear(date), posts: [] };
       byKey.set(key, group);
       groups.push(group);
     }
-    group.notes.push(note);
+    group.posts.push(post);
   }
 
   return groups;
@@ -120,17 +114,17 @@ export function extractWikiLinkSlugs(body?: string): string[] {
 }
 
 export async function getBacklinksMap(
-  notes?: NoteEntry[],
-): Promise<Map<string, NoteEntry[]>> {
-  const allNotes = notes ?? (await getPublishedNotes());
-  const map = new Map<string, NoteEntry[]>();
+  posts?: PostEntry[],
+): Promise<Map<string, PostEntry[]>> {
+  const allPosts = posts ?? (await getPublishedPosts());
+  const map = new Map<string, PostEntry[]>();
 
-  for (const source of allNotes) {
+  for (const source of allPosts) {
     const slugs = extractWikiLinkSlugs(source.body);
     for (const slug of slugs) {
       if (slug === source.id) continue;
       const targets = map.get(slug) ?? [];
-      if (!targets.some((note) => note.id === source.id)) {
+      if (!targets.some((post) => post.id === source.id)) {
         targets.push(source);
         map.set(slug, targets);
       }
@@ -148,12 +142,12 @@ export async function getBacklinksMap(
 }
 
 export function getAllTags(
-  notes: NoteEntry[],
+  posts: PostEntry[],
 ): Array<{ tag: string; count: number }> {
   const counts = new Map<string, number>();
 
-  for (const note of notes) {
-    for (const tag of note.data.tags) {
+  for (const post of posts) {
+    for (const tag of post.data.tags) {
       counts.set(tag, (counts.get(tag) ?? 0) + 1);
     }
   }

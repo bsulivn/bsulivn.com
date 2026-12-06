@@ -1,9 +1,9 @@
 ---
 import { stageGlyph, formatDayOfMonth, formatShortMonthDay } from "../lib/garden";
-import type { NoteEntry } from "../lib/garden";
+import type { PostEntry } from "../lib/garden";
 
 interface Props {
-  entry: NoteEntry;
+  entry: PostEntry;
   dateFormat?: "day" | "short";
 }
 
@@ -21,7 +21,6 @@ const dateLabel =
 <li
   class="entry"
   data-stage={entry.data.stage}
-  data-kind={entry.data.kind}
   data-tags={entry.data.tags.join(",")}
 >
   <span class="entry-date">
@@ -30,7 +29,7 @@ const dateLabel =
     >{dateLabel}
   </span>
   <div>
-    <a class="entry-title" href={`/notes/${entry.id}`}>{entry.data.title}</a>
+    <a class="entry-title" href={`/posts/${entry.id}`}>{entry.data.title}</a>
     <p class="entry-sub">{entry.data.description}</p>
   </div>
 </li>

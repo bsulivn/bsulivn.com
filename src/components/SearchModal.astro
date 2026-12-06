@@ -6,7 +6,7 @@
   class="search-backdrop"
   role="dialog"
   aria-modal="true"
-  aria-label="Search notes"
+  aria-label="Search posts"
   data-open="false"
   data-search-backdrop
 >
@@ -15,11 +15,11 @@
       <input
         id="search-input"
         type="search"
-        placeholder="Search notes and essays…"
+        placeholder="Search posts…"
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
-        aria-label="Search notes and essays"
+        aria-label="Search posts"
         aria-controls="search-results"
         aria-autocomplete="list"
       />
@@ -354,9 +354,9 @@
       const status = document.createElement("div");
       status.className = "search-status";
       if (state.kind === "empty") {
-        status.textContent = "Type to search notes and essays…";
+        status.textContent = "Type to search posts…";
       } else if (state.kind === "noresults") {
-        status.textContent = `No notes matched “${state.query}”.`;
+        status.textContent = `No posts matched “${state.query}”.`;
       } else {
         status.textContent = "Search index builds with npm run build.";
       }

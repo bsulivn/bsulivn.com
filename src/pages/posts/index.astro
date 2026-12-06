@@ -2,37 +2,30 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import EntryRow from "../../components/EntryRow.astro";
 import {
-  getPublishedNotes,
-  groupNotesByMonth,
+  getPublishedPosts,
+  groupPostsByMonth,
   getAllTags,
   STAGE_ORDER,
   STAGE_GLYPHS,
 } from "../../lib/garden";
 
-const notes = await getPublishedNotes();
-const groups = groupNotesByMonth(notes);
-const tags = getAllTags(notes);
+const posts = await getPublishedPosts();
+const groups = groupPostsByMonth(posts);
+const tags = getAllTags(posts);
 ---
 
 <BaseLayout
-  title="Notes"
-  description="Working notes and essays in Bob Sullivan’s digital garden."
-  activeNav="notes"
+  title="Posts"
+  description="My digital garden."
+  activeNav="posts"
 >
-  <h1 class="page-title" style="margin-bottom: 12px;">Notes</h1>
+  <h1 class="page-title" style="margin-bottom: 12px;">Posts</h1>
 
   {
-    notes.length === 0 ? (
+    posts.length === 0 ? (
       <p class="empty" style="padding: 4px 0;">Coming soon.</p>
     ) : (
       <>
-        <div class="prose" style="margin-bottom: 28px;">
-          <p>
-            Everything in the garden, sorted by the last time I tended it. Filter by
-            growth stage or topic below.
-          </p>
-        </div>
-
         <div class="filters">
           <div class="filter-row" role="group" aria-label="Filter by stage">
             <span class="filter-label" aria-hidden="true">stage</span>
@@ -77,8 +70,8 @@ const tags = getAllTags(notes);
         </div>
 
         <div class="index-head">
-          <span id="notes-count">{notes.length} entries</span>
-          <button type="button" class="clear-btn pressable" id="notes-clear" hidden>
+          <span id="posts-count">{posts.length} {posts.length === 1 ? "post" : "posts"}</span>
+          <button type="button" class="clear-btn pressable" id="posts-clear" hidden>
             clear filters
           </button>
         </div>
@@ -87,14 +80,14 @@ const tags = getAllTags(notes);
           <div class="month-group" data-month-group>
             <div class="month">{group.label}</div>
             <ul class="entries">
-              {group.notes.map((entry) => (
+              {group.posts.map((entry) => (
                 <EntryRow entry={entry} dateFormat="day" />
               ))}
             </ul>
           </div>
         ))}
 
-        <p id="notes-empty" class="empty" hidden>No entries match those filters.</p>
+        <p id="posts-empty" class="empty" hidden>No posts match those filters.</p>
       </>
     )
   }
@@ -206,9 +199,9 @@ const tags = getAllTags(notes);
     document.querySelectorAll<HTMLElement>("[data-month-group]"),
   );
   const entries = Array.from(document.querySelectorAll<HTMLElement>(".entry"));
-  const countEl = document.getElementById("notes-count");
-  const emptyEl = document.getElementById("notes-empty");
-  const clearBtn = document.getElementById("notes-clear");
+  const countEl = document.getElementById("posts-count");
+  const emptyEl = document.getElementById("posts-empty");
+  const clearBtn = document.getElementById("posts-clear");
 
   function valueOf(button: HTMLButtonElement, key: FilterKey): string {
     return button.dataset[key] ?? "all";
@@ -268,7 +261,7 @@ const tags = getAllTags(notes);
     }
 
     if (countEl) {
-      countEl.textContent = `${visible} ${visible === 1 ? "entry" : "entries"}`;
+      countEl.textContent = `${visible} ${visible === 1 ? "post" : "posts"}`;
     }
     if (emptyEl) emptyEl.hidden = visible !== 0;
     if (clearBtn) clearBtn.hidden = stage === "all" && tag === "all";

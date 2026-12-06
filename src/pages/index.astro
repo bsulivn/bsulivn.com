@@ -1,18 +1,18 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import EntryRow from "../components/EntryRow.astro";
-import { getPublishedNotes, groupNotesByMonth } from "../lib/garden";
+import { getPublishedPosts, groupPostsByMonth } from "../lib/garden";
 
-const groups = groupNotesByMonth(await getPublishedNotes());
+const groups = groupPostsByMonth(await getPublishedPosts());
 ---
 
-<BaseLayout description="Bob Sullivan’s personal site and digital garden.">
+<BaseLayout description="My digital garden.">
   <section class="intro" style="margin-bottom: 48px;">
     <h1 style="margin-bottom: 14px;">Bob Sullivan</h1>
 
     <div class="prose">
       <p>
-        Digital garden &amp; working notebook — coming soon.
+        My digital garden.
       </p>
     </div>
   </section>
@@ -41,7 +41,7 @@ const groups = groupNotesByMonth(await getPublishedNotes());
           <>
             <div class="month">{group.label}</div>
             <ul class="entries">
-              {group.notes.map((entry) => (
+              {group.posts.map((entry) => (
                 <EntryRow entry={entry} dateFormat="day" />
               ))}
             </ul>

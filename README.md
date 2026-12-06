@@ -1,7 +1,6 @@
 # bsulivn.com
 
-Personal site and digital garden for Bob Sullivan — working notes on software
-architecture, coding agents, local ML, and design-engineering craft.
+My digital garden.
 
 ## Stack
 
@@ -26,13 +25,12 @@ npm run preview  # preview the production build locally
 
 ## Authoring content
 
-Notes live in `src/content/notes` as MDX files. Each note's frontmatter is
+Posts live in `src/content/posts` as MDX files. Each post's frontmatter is
 validated by a Zod schema and supports:
 
 ```yaml
-title: "My note"
+title: "My post"
 description: "One-line summary used in feeds and search."
-kind: "note" | "essay"
 stage: "seedling" | "budding" | "evergreen"
 planted: 2026-12-06
 tended: 2026-12-06
@@ -41,8 +39,8 @@ draft: false
 ```
 
 - `stage` marks growth (`◔ seedling`, `◑ budding`, `● evergreen`).
-- `tended` is the date that matters — the last time the note was revisited.
-- Link between notes with `[[wiki-links]]`; they resolve at build time and
+- `tended` is the date that matters — the last time the post was revisited.
+- Link between posts with `[[wiki-links]]`; they resolve at build time and
   automatic bidirectional backlinks are generated.
 
 ## Deployment
