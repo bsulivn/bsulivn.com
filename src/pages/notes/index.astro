@@ -20,76 +20,84 @@ const tags = getAllTags(notes);
   activeNav="notes"
 >
   <h1 class="page-title" style="margin-bottom: 12px;">Notes</h1>
-  <div class="prose" style="margin-bottom: 28px;">
-    <p>
-      Everything in the garden, sorted by the last time I tended it. Filter by
-      growth stage or topic below.
-    </p>
-  </div>
-
-  <div class="filters">
-    <div class="filter-row" role="group" aria-label="Filter by stage">
-      <span class="filter-label" aria-hidden="true">stage</span>
-      <button
-        type="button"
-        class="filter-pill pressable"
-        data-filter-stage="all"
-        aria-pressed="true">all</button
-      >
-      {
-        STAGE_ORDER.map((stage) => (
-          <button
-            type="button"
-            class="filter-pill pressable"
-            data-filter-stage={stage}
-            aria-pressed="false">{STAGE_GLYPHS[stage]} {stage}</button
-          >
-        ))
-      }
-    </div>
-
-    <div class="filter-row" role="group" aria-label="Filter by topic">
-      <span class="filter-label" aria-hidden="true">topic</span>
-      <button
-        type="button"
-        class="filter-pill pressable"
-        data-filter-tag="all"
-        aria-pressed="true">#all</button
-      >
-      {
-        tags.map(({ tag, count }) => (
-          <button
-            type="button"
-            class="filter-pill pressable"
-            data-filter-tag={tag}
-            aria-pressed="false"
-          >
-            #{tag}<span class="count">{count}</span>
-          </button>
-        ))
-      }
-    </div>
-  </div>
-
-  <div class="index-head">
-    <span id="notes-count">{notes.length} entries</span>
-    <button type="button" class="clear-btn pressable" id="notes-clear" hidden>
-      clear filters
-    </button>
-  </div>
 
   {
-    groups.map((group) => (
-      <div class="month-group" data-month-group>
-        <div class="month">{group.label}</div>
-        <ul class="entries">
-          {group.notes.map((entry) => <EntryRow entry={entry} dateFormat="day" />)}
-        </ul>
-      </div>
-    ))
-  }
+    notes.length === 0 ? (
+      <p class="empty" style="padding: 4px 0;">Coming soon.</p>
+    ) : (
+      <>
+        <div class="prose" style="margin-bottom: 28px;">
+          <p>
+            Everything in the garden, sorted by the last time I tended it. Filter by
+            growth stage or topic below.
+          </p>
+        </div>
 
-  <p id="notes-empty" class="empty" hidden>No entries match those filters.</p>
+        <div class="filters">
+          <div class="filter-row" role="group" aria-label="Filter by stage">
+            <span class="filter-label" aria-hidden="true">stage</span>
+            <button
+              type="button"
+              class="filter-pill pressable"
+              data-filter-stage="all"
+              aria-pressed="true">all</button
+            >
+            {STAGE_ORDER.map((stage) => (
+              <button
+                type="button"
+                class="filter-pill pressable"
+                data-filter-stage={stage}
+                aria-pressed="false"
+              >
+                {STAGE_GLYPHS[stage]} {stage}
+              </button>
+            ))}
+          </div>
+
+          <div class="filter-row" role="group" aria-label="Filter by topic">
+            <span class="filter-label" aria-hidden="true">topic</span>
+            <button
+              type="button"
+              class="filter-pill pressable"
+              data-filter-tag="all"
+              aria-pressed="true">#all</button
+            >
+            {tags.map(({ tag, count }) => (
+              <button
+                type="button"
+                class="filter-pill pressable"
+                data-filter-tag={tag}
+                aria-pressed="false"
+              >
+                #{tag}
+                <span class="count">{count}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="index-head">
+          <span id="notes-count">{notes.length} entries</span>
+          <button type="button" class="clear-btn pressable" id="notes-clear" hidden>
+            clear filters
+          </button>
+        </div>
+
+        {groups.map((group) => (
+          <div class="month-group" data-month-group>
+            <div class="month">{group.label}</div>
+            <ul class="entries">
+              {group.notes.map((entry) => (
+                <EntryRow entry={entry} dateFormat="day" />
+              ))}
+            </ul>
+          </div>
+        ))}
+
+        <p id="notes-empty" class="empty" hidden>No entries match those filters.</p>
+      </>
+    )
+  }
 </BaseLayout>
 
 <style is:global>
